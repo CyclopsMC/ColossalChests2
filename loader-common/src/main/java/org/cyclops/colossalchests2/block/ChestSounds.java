@@ -2,7 +2,6 @@ package org.cyclops.colossalchests2.block;
 
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -28,7 +27,7 @@ public final class ChestSounds {
      * @return The base pitch: above vanilla for single blocks, deeper as chests grow.
      */
     public static float getPitch(int size) {
-        return Mth.clamp(1.25F * (float) Math.pow(Math.max(1, size), -0.4), 0.5F, 2.0F);
+        return Math.clamp(1.25F * (float) Math.pow(Math.max(1, size), -0.4), 0.5F, 2.0F);
     }
 
     /**

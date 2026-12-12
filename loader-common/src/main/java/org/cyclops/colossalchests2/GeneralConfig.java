@@ -18,40 +18,40 @@ public class GeneralConfig<M extends IModBase> extends DummyConfigCommon<M> {
     public static final int HARD_MAX_SLOTS = 108;
     public static final int HARD_MAX_MAGNET_RADIUS = 128;
 
-    @ConfigurablePropertyCommon(category = "chest", comment = "The number of slots of a chest without upgrades.", minimalValue = 1, maximalValue = HARD_MAX_SLOTS, isCommandable = true, configLocation = ModConfigLocation.SERVER)
+    @ConfigurablePropertyCommon(category = "chest", comment = "The number of slots of a chest without upgrades.", minimalValue = 1, maximalValue = HARD_MAX_SLOTS, isCommandable = true, configLocation = ModConfigLocation.SYNCED)
     public static int baseSlots = 27;
-    @ConfigurablePropertyCommon(category = "chest", comment = "The maximum number of slots of a chest, including upgrades. At most 108.", minimalValue = 1, maximalValue = HARD_MAX_SLOTS, isCommandable = true, configLocation = ModConfigLocation.SERVER)
+    @ConfigurablePropertyCommon(category = "chest", comment = "The maximum number of slots of a chest, including upgrades. At most 108.", minimalValue = 1, maximalValue = HARD_MAX_SLOTS, isCommandable = true, configLocation = ModConfigLocation.SYNCED)
     public static int maxSlots = HARD_MAX_SLOTS;
 
-    @ConfigurablePropertyCommon(category = "chest", comment = "Stacks per slot for a chest with an outer size of 2.", minimalValue = 1, isCommandable = true, configLocation = ModConfigLocation.SERVER)
+    @ConfigurablePropertyCommon(category = "chest", comment = "Stacks per slot for a chest with an outer size of 2.", minimalValue = 1, isCommandable = true, configLocation = ModConfigLocation.SYNCED)
     public static int depthSize2 = 4;
-    @ConfigurablePropertyCommon(category = "chest", comment = "Stacks per slot for a chest with an outer size of 3.", minimalValue = 1, isCommandable = true, configLocation = ModConfigLocation.SERVER)
+    @ConfigurablePropertyCommon(category = "chest", comment = "Stacks per slot for a chest with an outer size of 3.", minimalValue = 1, isCommandable = true, configLocation = ModConfigLocation.SYNCED)
     public static int depthSize3 = 16;
-    @ConfigurablePropertyCommon(category = "chest", comment = "Stacks per slot for a chest with an outer size of 4.", minimalValue = 1, isCommandable = true, configLocation = ModConfigLocation.SERVER)
+    @ConfigurablePropertyCommon(category = "chest", comment = "Stacks per slot for a chest with an outer size of 4.", minimalValue = 1, isCommandable = true, configLocation = ModConfigLocation.SYNCED)
     public static int depthSize4 = 64;
-    @ConfigurablePropertyCommon(category = "chest", comment = "Stacks per slot for a chest with an outer size of 5.", minimalValue = 1, isCommandable = true, configLocation = ModConfigLocation.SERVER)
+    @ConfigurablePropertyCommon(category = "chest", comment = "Stacks per slot for a chest with an outer size of 5.", minimalValue = 1, isCommandable = true, configLocation = ModConfigLocation.SYNCED)
     public static int depthSize5 = 256;
-    @ConfigurablePropertyCommon(category = "chest", comment = "Stacks per slot for a chest with an outer size of 6.", minimalValue = 1, isCommandable = true, configLocation = ModConfigLocation.SERVER)
+    @ConfigurablePropertyCommon(category = "chest", comment = "Stacks per slot for a chest with an outer size of 6.", minimalValue = 1, isCommandable = true, configLocation = ModConfigLocation.SYNCED)
     public static int depthSize6 = 1024;
-    @ConfigurablePropertyCommon(category = "chest", comment = "Stacks per slot for a chest with an outer size of 7.", minimalValue = 1, isCommandable = true, configLocation = ModConfigLocation.SERVER)
+    @ConfigurablePropertyCommon(category = "chest", comment = "Stacks per slot for a chest with an outer size of 7.", minimalValue = 1, isCommandable = true, configLocation = ModConfigLocation.SYNCED)
     public static int depthSize7 = 4096;
-    @ConfigurablePropertyCommon(category = "chest", comment = "Stacks per slot for a chest with an outer size of 8.", minimalValue = 1, isCommandable = true, configLocation = ModConfigLocation.SERVER)
+    @ConfigurablePropertyCommon(category = "chest", comment = "Stacks per slot for a chest with an outer size of 8.", minimalValue = 1, isCommandable = true, configLocation = ModConfigLocation.SYNCED)
     public static int depthSize8 = 16384;
-    @ConfigurablePropertyCommon(category = "chest", comment = "Stacks per slot for a chest with an outer size of 9.", minimalValue = 1, isCommandable = true, configLocation = ModConfigLocation.SERVER)
+    @ConfigurablePropertyCommon(category = "chest", comment = "Stacks per slot for a chest with an outer size of 9.", minimalValue = 1, isCommandable = true, configLocation = ModConfigLocation.SYNCED)
     public static int depthSize9 = 65536;
-    @ConfigurablePropertyCommon(category = "chest", comment = "Stacks per slot for a chest with an outer size of 10.", minimalValue = 1, isCommandable = true, configLocation = ModConfigLocation.SERVER)
+    @ConfigurablePropertyCommon(category = "chest", comment = "Stacks per slot for a chest with an outer size of 10.", minimalValue = 1, isCommandable = true, configLocation = ModConfigLocation.SYNCED)
     public static int depthSize10 = 262144;
 
-    @ConfigurablePropertyCommon(category = "chest", comment = "The maximum number of items in a single slot, for any item type.", minimalValue = 1, isCommandable = true, configLocation = ModConfigLocation.SERVER)
+    @ConfigurablePropertyCommon(category = "chest", comment = "The maximum number of items in a single slot, for any item type.", minimalValue = 1, isCommandable = true, configLocation = ModConfigLocation.SYNCED)
     public static int maxItemsPerSlot = Integer.MAX_VALUE;
-    @ConfigurablePropertyCommon(category = "chest", comment = "If items that do not stack, such as tools, can be stored.", isCommandable = true, configLocation = ModConfigLocation.SERVER)
+    @ConfigurablePropertyCommon(category = "chest", comment = "If items that do not stack, such as tools, can be stored.", isCommandable = true, configLocation = ModConfigLocation.SYNCED)
     public static boolean acceptNonStackables = true;
 
-    @ConfigurablePropertyCommon(category = "magnet", comment = "If Magnet walls can pull dropped items.", isCommandable = true, configLocation = ModConfigLocation.SERVER)
+    @ConfigurablePropertyCommon(category = "magnet", comment = "If Magnet walls can pull dropped items.", isCommandable = true, configLocation = ModConfigLocation.SYNCED)
     public static boolean magnetEnabled = true;
-    @ConfigurablePropertyCommon(category = "magnet", comment = "Default range value for Magnet walls. Players can change it per wall, up to magnetMaxRadius.", minimalValue = 1, maximalValue = HARD_MAX_MAGNET_RADIUS, isCommandable = true, configLocation = ModConfigLocation.SERVER)
+    @ConfigurablePropertyCommon(category = "magnet", comment = "Default range value for Magnet walls. Players can change it per wall, up to magnetMaxRadius.", minimalValue = 1, maximalValue = HARD_MAX_MAGNET_RADIUS, isCommandable = true, configLocation = ModConfigLocation.SYNCED)
     public static int magnetRadius = 8;
-    @ConfigurablePropertyCommon(category = "magnet", comment = "The largest radius players can set on a Magnet wall, in blocks.", minimalValue = 1, maximalValue = HARD_MAX_MAGNET_RADIUS, isCommandable = true, configLocation = ModConfigLocation.SERVER)
+    @ConfigurablePropertyCommon(category = "magnet", comment = "The largest radius players can set on a Magnet wall, in blocks.", minimalValue = 1, maximalValue = HARD_MAX_MAGNET_RADIUS, isCommandable = true, configLocation = ModConfigLocation.SYNCED)
     public static int magnetMaxRadius = 32;
 
     @ConfigurablePropertyCommon(category = "display", comment = "If Display walls show blocks and other 3D items like an item frame, front-on, instead of like an inventory icon.", configLocation = ModConfigLocation.CLIENT)

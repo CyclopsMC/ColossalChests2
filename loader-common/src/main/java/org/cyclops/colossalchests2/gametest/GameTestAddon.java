@@ -6,7 +6,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import org.cyclops.colossalchests2.api.ChestMaterial;
 import org.cyclops.colossalchests2.api.ColossalChestsApi;
@@ -79,7 +79,7 @@ public final class GameTestAddon {
      * @return New properties for a wall or core of the test material.
      */
     public static Block.Properties createProperties(Block.Properties properties) {
-        return properties.strength(2.5F, 6.0F).sound(SoundType.AMETHYST);
+        return properties.strength(2.5F, 6.0F).sound(BlockSoundSets.AMETHYST_BLOCK);
     }
 
     /**

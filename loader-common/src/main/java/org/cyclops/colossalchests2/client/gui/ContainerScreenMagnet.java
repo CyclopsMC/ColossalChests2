@@ -40,13 +40,13 @@ public class ContainerScreenMagnet extends AbstractContainerScreen<ContainerMagn
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
         GuiPanels.drawPanel(guiGraphics, leftPos, topPos, imageWidth, imageHeight);
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
         guiGraphics.text(font, title, titleLabelX, titleLabelY, COLOR_LABEL, false);
         Component radius = Component.translatable("gui.colossalchests2.magnet.radius", menu.getRadius());
         guiGraphics.text(font, radius, (WIDTH - font.width(radius)) / 2, BUTTON_Y + 6, COLOR_LABEL, false);

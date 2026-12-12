@@ -3,10 +3,11 @@ package org.cyclops.colossalchests2.client.gui;
 import com.google.common.collect.Lists;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -87,8 +88,8 @@ public class ContainerScreenDisplay extends AbstractContainerScreen<ContainerDis
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
         GuiPanels.drawPanel(guiGraphics, leftPos, topPos, imageWidth, imageHeight);
         for (Slot slot : menu.slots) {
             GuiPanels.drawSlot(guiGraphics, leftPos + slot.x, topPos + slot.y);
@@ -96,8 +97,8 @@ public class ContainerScreenDisplay extends AbstractContainerScreen<ContainerDis
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        super.extractLabels(guiGraphics, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
+        super.extractLabels(guiGraphics);
         List<Direction> faces = menu.getFaces();
         for (int i = 0; i < faces.size(); i++) {
             Component label = Component.translatable(menu.getFaceTranslationKey(faces.get(i)));
@@ -107,7 +108,14 @@ public class ContainerScreenDisplay extends AbstractContainerScreen<ContainerDis
 
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractRenderState(guiGraphics);
+        extractCustomTooltip(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY());
+    }
+
+    private void extractCustomTooltip(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+        SlotWidget hovered = getHoveredSlot();
+        Slot hoveredSlot = hovered != null ? hovered.slot() : null;
         if (menu.getCarried().isEmpty() && hoveredSlot != null && menu.isGhostSlot(hoveredSlot.index) && !hoveredSlot.hasItem()) {
             String key = "gui.colossalchests2.wall.displayed";
             guiGraphics.setComponentTooltipForNextFrame(font, List.of(Component.translatable(key),
@@ -129,7 +137,6 @@ public class ContainerScreenDisplay extends AbstractContainerScreen<ContainerDis
                 return;
             }
         }
-        super.extractTooltip(guiGraphics, mouseX, mouseY);
     }
 
     /**
@@ -157,9 +164,9 @@ public class ContainerScreenDisplay extends AbstractContainerScreen<ContainerDis
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor guiGraphics) {
             // The background only, the icon replaces the message.
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, BUTTON_SPRITES.get(active, isHoveredOrFocused()), getX(), getY(), width, height);
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED, BUTTON_SPRITES.get(active, isHighlighted()), getX(), getY(), width, height);
             int x = getX();
             int y = getY();
             switch (option) {

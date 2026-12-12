@@ -10,12 +10,13 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -148,9 +149,9 @@ public class ContainerScreenChest extends AbstractContainerScreen<ContainerChest
     private void setSettingsOpen(boolean open) {
         settingsOpen = open;
         for (Button button : settingsButtons) {
-            button.visible = open;
+            button.setVisible(open);
         }
-        searchField.visible = !open;
+        searchField.setVisible(!open);
     }
 
     @Override
@@ -182,13 +183,31 @@ public class ContainerScreenChest extends AbstractContainerScreen<ContainerChest
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void updateSlotWidgets() {
+        List<SlotWidget> widgets = Lists.newArrayList();
+        SlotWidget.TooltipProvider tooltipProvider = (slot, stack) -> Tooltip.createForItem(getSlotTooltipLines(slot, stack), stack);
+        for (Slot slot : menu.slots) {
+            widgets.add(new SlotWidget(slot, minecraft, imageWidth, leftPos, topPos, tooltipProvider));
+        }
+        setSlotWidgets(widgets);
+    }
+
+    @Nullable
+    private Slot getHoveredMenuSlot() {
+        SlotWidget widget = getHoveredSlot();
+        return widget != null ? widget.slot() : null;
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
         // Like vanilla, the cursor shows what a drag would leave on it.
         dragPreview = getDragPreview();
         if (dragPreview != null) {
             menu.setCarried(dragPreview.remainder());
         }
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
         if (dragPreview != null) {
             menu.setCarried(dragPreview.cursor());
         }
@@ -198,8 +217,8 @@ public class ContainerScreenChest extends AbstractContainerScreen<ContainerChest
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
         // The upgrade column sticks out on the left, behind the main panel.
         if (menu.getUpgradeSlotCount() > 0) {
             GuiPanels.drawPanel(guiGraphics, leftPos + UPGRADE_PANEL_X, topPos + UPGRADE_PANEL_Y, -UPGRADE_PANEL_X + 4, getUpgradePanelHeight());
@@ -223,7 +242,7 @@ public class ContainerScreenChest extends AbstractContainerScreen<ContainerChest
         }
         drawSearchField(guiGraphics, leftPos + getGridLeft(), topPos + SEARCH_Y, getGridWidth());
         String query = searchField.getValue();
-        int hovered = getHoveredSlot(mouseX, mouseY);
+        int hovered = getHoveredChestSlot(guiGraphics.mouseX(), guiGraphics.mouseY());
         for (int slot = 0; slot < layout.slotCount(); slot++) {
             int x = leftPos + layout.getSlotX(slot);
             int y = topPos + layout.getSlotY(slot);
@@ -268,7 +287,7 @@ public class ContainerScreenChest extends AbstractContainerScreen<ContainerChest
                 guiGraphics.fill(x, y, x + 16, y + 16, COLOR_SEARCH_MISS);
             }
             if (slot == hovered) {
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_FRONT, x - 4, y - 4, 24, 24);
+                guiGraphics.blitSprite(GuiPipeline.TEXTURED, SLOT_HIGHLIGHT_FRONT, x - 4, y - 4, 24, 24);
             }
         }
     }
@@ -439,17 +458,19 @@ public class ContainerScreenChest extends AbstractContainerScreen<ContainerChest
     }
 
     @Override
-    protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top) {
-        boolean inUpgradePanel = mouseX >= left + UPGRADE_PANEL_X && mouseX < left && mouseY >= top + UPGRADE_PANEL_Y
-                && mouseY < top + UPGRADE_PANEL_Y + getUpgradePanelHeight();
-        return super.hasClickedOutside(mouseX, mouseY, left, top) && !inUpgradePanel;
+    protected boolean hasClickedOutside(double mouseX, double mouseY) {
+        boolean inUpgradePanel = mouseX >= leftPos + UPGRADE_PANEL_X && mouseX < leftPos && mouseY >= topPos + UPGRADE_PANEL_Y
+                && mouseY < topPos + UPGRADE_PANEL_Y + getUpgradePanelHeight();
+        return super.hasClickedOutside(mouseX, mouseY) && !inUpgradePanel;
     }
 
-    @Override
-    protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
-        List<Component> lines = super.getTooltipFromContainerItem(stack);
+    /**
+     * @param slot The menu slot holding the stack, or null for a chest slot.
+     */
+    private List<Component> getSlotTooltipLines(@Nullable Slot slot, ItemStack stack) {
+        List<Component> lines = getTooltipFromItem(minecraft, stack);
         ChestUpgrade upgrade = ItemChestUpgrade.getUpgrade(stack);
-        if (upgrade != null && !(hoveredSlot instanceof ContainerChest.UpgradeSlot)) {
+        if (upgrade != null && !(slot instanceof ContainerChest.UpgradeSlot)) {
             // How this chest relates to an upgrade in the inventory.
             lines = Lists.newArrayList(lines);
             Component problem = menu.getUpgradeInsertProblem(stack);
@@ -462,8 +483,8 @@ public class ContainerScreenChest extends AbstractContainerScreen<ContainerChest
                         menu.getMaxUpgradeCount(upgrade) - menu.getUpgradeSet().count(upgrade)).withStyle(ChatFormatting.GREEN));
             }
         }
-        if (hoveredSlot instanceof ContainerChest.UpgradeSlot slot) {
-            int problems = menu.getUpgradeRemovalProblems(slot.getContainerSlot());
+        if (slot instanceof ContainerChest.UpgradeSlot upgradeSlot) {
+            int problems = menu.getUpgradeRemovalProblems(upgradeSlot.getContainerSlot());
             if (problems > 0) {
                 lines = Lists.newArrayList(lines);
                 lines.add((problems == 1 ? Component.translatable("gui.colossalchests2.upgrade.removal_refused.one")
@@ -481,7 +502,7 @@ public class ContainerScreenChest extends AbstractContainerScreen<ContainerChest
     }
 
     private void renderUpgradeSlotTooltip(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        if (!(hoveredSlot instanceof ContainerChest.UpgradeSlot slot) || slot.hasItem()) {
+        if (!(getHoveredMenuSlot() instanceof ContainerChest.UpgradeSlot slot) || slot.hasItem()) {
             return;
         }
         ItemStack carried = menu.getCarried();
@@ -539,14 +560,14 @@ public class ContainerScreenChest extends AbstractContainerScreen<ContainerChest
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
         drawInfo(guiGraphics);
         guiGraphics.text(font, settingsOpen ? Component.translatable("gui.colossalchests2.settings_title", title) : title,
                 8, 6, COLOR_TEXT, false);
     }
 
     private void renderChestTooltip(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        int slot = getHoveredSlot(mouseX, mouseY);
+        int slot = getHoveredChestSlot(mouseX, mouseY);
         if (slot < 0 || !menu.getCarried().isEmpty()) {
             return;
         }
@@ -555,7 +576,7 @@ public class ContainerScreenChest extends AbstractContainerScreen<ContainerChest
             return;
         }
         Optional<CompressionFamily> family = getCompressedFamily(deepSlot);
-        List<Component> lines = Lists.newArrayList(getTooltipFromContainerItem(deepSlot.getPrototype()));
+        List<Component> lines = Lists.newArrayList(getSlotTooltipLines(null, deepSlot.getPrototype()));
         lines.add(Component.translatable("gui.colossalchests2.count", formatCount(deepSlot.getCount()),
                 formatCount(menu.getChestSlotCapacity(slot))).withStyle(ChatFormatting.GRAY));
         if (menu.isChestSlotOverCapacity(slot)) {
@@ -637,7 +658,7 @@ public class ContainerScreenChest extends AbstractContainerScreen<ContainerChest
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        int slot = getHoveredSlot(mouseX, mouseY);
+        int slot = getHoveredChestSlot(mouseX, mouseY);
         if (slot >= 0 && scrollY != 0) {
             DeepSlot deepSlot = menu.getChestSlot(slot);
             Optional<CompressionFamily> family = getCompressedFamily(deepSlot);
@@ -660,7 +681,7 @@ public class ContainerScreenChest extends AbstractContainerScreen<ContainerChest
     /**
      * @return The chest slot under the mouse, or -1.
      */
-    private int getHoveredSlot(double mouseX, double mouseY) {
+    private int getHoveredChestSlot(double mouseX, double mouseY) {
         if (settingsOpen) {
             return -1;
         }
@@ -673,7 +694,7 @@ public class ContainerScreenChest extends AbstractContainerScreen<ContainerChest
         double mouseX = event.x();
         double mouseY = event.y();
         int button = event.button();
-        if (button == InputConstants.MOUSE_BUTTON_RIGHT && searchField.visible && isOverSearchField(mouseX, mouseY)) {
+        if (button == InputConstants.MOUSE_BUTTON_RIGHT && searchField.isVisible() && isOverSearchField(mouseX, mouseY)) {
             // Select all, so typing replaces the query.
             setFocused(searchField);
             searchField.setFocused(true);
@@ -681,7 +702,7 @@ public class ContainerScreenChest extends AbstractContainerScreen<ContainerChest
             searchField.setHighlightPos(0);
             return true;
         }
-        int slot = getHoveredSlot(mouseX, mouseY);
+        int slot = getHoveredChestSlot(mouseX, mouseY);
         if (slot < 0) {
             return super.mouseClicked(event, doubleClick);
         }
@@ -723,7 +744,7 @@ public class ContainerScreenChest extends AbstractContainerScreen<ContainerChest
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
         if (dragButton >= 0 && event.button() == dragButton) {
-            int slot = getHoveredSlot(event.x(), event.y());
+            int slot = getHoveredChestSlot(event.x(), event.y());
             // Like vanilla, never drag over more slots than there are items.
             if (slot >= 0 && draggedSlots.size() < menu.getCarried().getCount()
                     && menu.canChestSlotAccept(slot, menu.getCarried())) {
@@ -810,10 +831,10 @@ public class ContainerScreenChest extends AbstractContainerScreen<ContainerChest
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor guiGraphics) {
             // The vanilla button without its label, then the icon on it.
             extractDefaultSprite(guiGraphics);
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, Images.ICONS, getX() + 1, getY() + 1, ICON_U, ICON_V, ICON_WIDTH, ICON_HEIGHT, 256, 256);
+            guiGraphics.blit(GuiPipeline.TEXTURED, Images.ICONS, getX() + 1, getY() + 1, ICON_U, ICON_V, ICON_WIDTH, ICON_HEIGHT, 256, 256);
         }
     }
 
