@@ -2,6 +2,7 @@ package org.cyclops.colossalchests2.client.gui;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -25,8 +26,8 @@ public class ContainerScreenRedstone extends AbstractContainerScreen<ContainerRe
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
         GuiPanels.drawPanel(guiGraphics, leftPos, topPos, imageWidth, imageHeight);
         for (Slot slot : menu.slots) {
             GuiPanels.drawSlot(guiGraphics, leftPos + slot.x, topPos + slot.y);
@@ -34,8 +35,8 @@ public class ContainerScreenRedstone extends AbstractContainerScreen<ContainerRe
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        super.extractLabels(guiGraphics, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
+        super.extractLabels(guiGraphics);
         // What the slot means when empty, and the signal it gives now.
         Component target = menu.getSlot(0).hasItem() ? menu.getSlot(0).getItem().getHoverName()
                 : Component.translatable("gui.colossalchests2.redstone.whole_chest");
@@ -47,13 +48,19 @@ public class ContainerScreenRedstone extends AbstractContainerScreen<ContainerRe
 
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractRenderState(guiGraphics);
+        extractCustomTooltip(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY());
+    }
+
+    private void extractCustomTooltip(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+        SlotWidget hovered = getHoveredSlot();
+        Slot hoveredSlot = hovered != null ? hovered.slot() : null;
         if (menu.getCarried().isEmpty() && hoveredSlot != null && menu.isGhostSlot(hoveredSlot.index) && !hoveredSlot.hasItem()) {
             String key = "gui.colossalchests2.redstone.whole_chest";
             guiGraphics.setComponentTooltipForNextFrame(font, List.of(Component.translatable(key),
                     Component.translatable(key + ".info").withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
             return;
         }
-        super.extractTooltip(guiGraphics, mouseX, mouseY);
     }
 }

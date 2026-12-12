@@ -161,7 +161,7 @@ public class BlockChestCore extends BaseEntityBlock implements ITooltipBlock {
         for (ItemStack drop : getDrops(state, level, pos, blockEntity, player, tool)) {
             popResourceFromFace(level, pos, face, drop);
         }
-        state.spawnAfterBreak(level, pos, tool, true);
+        state.spawnAfterBreak(level, pos, tool, true, player);
     }
 
     /**

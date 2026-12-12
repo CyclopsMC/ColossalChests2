@@ -168,7 +168,7 @@ public class ContainerChest extends AbstractContainerMenu {
     public class UpgradeSlot extends Slot {
 
         public UpgradeSlot(Container container, int slot, int x, int y) {
-            super(container, slot, x, y);
+            super(container, slot, x, y, Section.INPUT);
         }
 
         @Override
@@ -198,14 +198,7 @@ public class ContainerChest extends AbstractContainerMenu {
     private void addPlayerSlots(Inventory inventory) {
         int x = layout.getPlayerInventoryX();
         int y = layout.getPlayerInventoryY();
-        for (int row = 0; row < 3; row++) {
-            for (int column = 0; column < 9; column++) {
-                addSlot(new Slot(inventory, column + row * 9 + 9, x + column * 18, y + row * 18));
-            }
-        }
-        for (int column = 0; column < 9; column++) {
-            addSlot(new Slot(inventory, column, x + column * 18, y + 58));
-        }
+        addStandardInventorySlots(inventory, x, y);
     }
 
     public BlockPos getCorePos() {

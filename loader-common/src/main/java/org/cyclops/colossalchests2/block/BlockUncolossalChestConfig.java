@@ -2,7 +2,7 @@ package org.cyclops.colossalchests2.block;
 
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import org.cyclops.cyclopscore.config.extendedconfig.BlockConfigCommon;
 import org.cyclops.cyclopscore.init.IModBase;
 
@@ -28,7 +28,7 @@ public class BlockUncolossalChestConfig<M extends IModBase> extends BlockConfigC
                 (eConfig, props) -> new BlockUncolossalChest(props
                         .strength(5.0F)
                         .requiresCorrectToolForDrops()
-                        .sound(SoundType.WOOD)),
+                        .sound(BlockSoundSets.WOOD)),
                 itemConstructor
         );
     }

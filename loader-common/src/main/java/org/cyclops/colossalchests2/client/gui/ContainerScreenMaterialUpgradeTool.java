@@ -79,13 +79,13 @@ public class ContainerScreenMaterialUpgradeTool extends AbstractContainerScreen<
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
         GuiPanels.drawPanel(guiGraphics, leftPos, topPos, imageWidth, imageHeight);
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
         guiGraphics.text(font, title, titleLabelX, titleLabelY, COLOR_LABEL, false);
         int target = menu.getTarget();
         Component label = target < 0
@@ -97,8 +97,8 @@ public class ContainerScreenMaterialUpgradeTool extends AbstractContainerScreen<
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractRenderState(guiGraphics);
         for (int i = 0; i < ChestMaterial.getAll().size(); i++) {
             guiGraphics.item(new ItemStack(ChestMaterial.getAll().get(i).getWallBlock()), getButtonX(i) + 2, getButtonY(i) + 2);
         }

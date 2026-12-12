@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = TransportItemsBetweenContainers.TransportItemTarget.class, remap = false)
 public class MixinTransportItemTarget {
 
-    @Inject(method = "getBlockEntityContainer", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getBlockEntityContainer(Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/Container;", at = @At("HEAD"), cancellable = true)
     private static void colossalchests2$getBlockEntityContainer(BlockEntity blockEntity, BlockState blockState, Level level, BlockPos blockPos,
                                                                 CallbackInfoReturnable<Container> cir) {
         Container container = GolemTransport.getContainer(blockEntity);

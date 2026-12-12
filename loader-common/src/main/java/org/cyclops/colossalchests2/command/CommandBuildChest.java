@@ -1,16 +1,18 @@
 package org.cyclops.colossalchests2.command;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -45,11 +47,11 @@ public final class CommandBuildChest {
 
     public static LiteralArgumentBuilder<CommandSourceStack> make() {
         return Commands.literal("build")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(Commands.argument("material", IdentifierArgument.id())
-                        .suggests((context, builder) -> SharedSuggestionProvider.suggestResource(
-                                ChestMaterial.getAll().stream().map(ChestMaterial::id), builder))
-                        .then(withReplace(Commands.argument("size", IntegerArgumentType.integer(GeneralConfig.MIN_SIZE, GeneralConfig.HARD_MAX_SIZE)),
+                        .suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggestResource(
+                                ChestMaterial.getAll().stream().map(ChestMaterial::id), builder)))
+                        .then(withReplace(Commands.argument("size", IntegerArgument.integer(GeneralConfig.MIN_SIZE, GeneralConfig.HARD_MAX_SIZE)),
                                 (context, replace) -> run(context, null, replace))
                                 .then(withReplace(Commands.argument("pos", BlockPosArgument.blockPos()),
                                         (context, replace) -> run(context, BlockPosArgument.getBlockPos(context, "pos"), replace)))));
@@ -76,7 +78,7 @@ public final class CommandBuildChest {
     private static int run(CommandContext<CommandSourceStack> context, BlockPos min, boolean replace) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
         ChestMaterial material = getMaterial(IdentifierArgument.getId(context, "material"));
-        int size = IntegerArgumentType.getInteger(context, "size");
+        int size = IntegerArgument.getInteger(context, "size");
         int maxSize = material.getProperties().maxSize();
         if (size > maxSize) {
             source.sendFailure(Component.translatable(PREFIX + "too_large", material.getDisplayName(), maxSize));

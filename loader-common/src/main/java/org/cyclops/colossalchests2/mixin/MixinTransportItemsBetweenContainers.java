@@ -140,7 +140,7 @@ public class MixinTransportItemsBetweenContainers {
     // Colossal chests open no matter what is on top of them.
     @Inject(method = "isTargetBlocked", at = @At("HEAD"), cancellable = true)
     private void colossalchests2$isTargetBlocked(Level level, TransportItemsBetweenContainers.TransportItemTarget target, CallbackInfoReturnable<Boolean> cir) {
-        if (target.container() instanceof GolemTransport.ChestContainer) {
+        if (GolemTransport.getContainer(target.blockEntity()) instanceof GolemTransport.ChestContainer) {
             cir.setReturnValue(false);
         }
     }
@@ -170,7 +170,7 @@ public class MixinTransportItemsBetweenContainers {
     @Inject(method = "isWithinTargetDistance", at = @At("HEAD"), cancellable = true)
     private void colossalchests2$isWithinTargetDistance(double distance, TransportItemsBetweenContainers.TransportItemTarget target, Level level,
                                                         PathfinderMob body, Vec3 fromPos, CallbackInfoReturnable<Boolean> cir) {
-        if (target.container() instanceof GolemTransport.ChestContainer chest) {
+        if (GolemTransport.getContainer(target.blockEntity()) instanceof GolemTransport.ChestContainer chest) {
             AABB box = body.getBoundingBox();
             AABB moved = AABB.ofSize(fromPos, box.getXsize(), box.getYsize(), box.getZsize());
             cir.setReturnValue(GolemTransport.getReachArea(chest, target.pos()).inflate(distance, 0.5, distance).intersects(moved));
@@ -189,7 +189,7 @@ public class MixinTransportItemsBetweenContainers {
     }
 
     private static BlockPos colossalchests2$getApproachPos(TransportItemsBetweenContainers.TransportItemTarget target) {
-        return target != null && target.container() instanceof GolemTransport.ChestContainer chest
+        return target != null && GolemTransport.getContainer(target.blockEntity()) instanceof GolemTransport.ChestContainer chest
                 ? GolemTransport.getApproachPos(chest, target.pos()) : null;
     }
 

@@ -1,7 +1,7 @@
 package org.cyclops.colossalchests2.client.gui;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -44,7 +44,7 @@ public final class GuiPanels {
 
     private static void blitPanel(GuiGraphicsExtractor guiGraphics, int x, int y, int width, int height, int u, int v, int uWidth, int vHeight) {
         if (width > 0 && height > 0) {
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, PANEL_TEXTURE, x, y, u, v, width, height, uWidth, vHeight, 256, 256);
+            guiGraphics.blit(GuiPipeline.TEXTURED, PANEL_TEXTURE, x, y, u, v, width, height, uWidth, vHeight, 256, 256);
         }
     }
 
