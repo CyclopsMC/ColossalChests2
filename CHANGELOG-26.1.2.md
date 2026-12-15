@@ -1,8 +1,15 @@
 # Changelog for Minecraft 26.1.2
 All notable changes to this project will be documented in this file.
 
+<a name="26.1.2-1.0.2"></a>
+## [26.1.2-1.0.2](https://github.com/CyclopsMC/ColossalChests2/compare/26.1.2-1.0.1...26.1.2-1.0.2) - 2026-12-15 09:41:02
+
+
+### Fixed
+* Fix chest GUI closing instantly on moving structures such as Create Aeronautics (#21), Closes #20
+
 <a name="26.1.2-1.0.1"></a>
-## [26.1.2-1.0.1](https://github.com/CyclopsMC/ColossalChests2/compare/26.1.2-1.0.0...26.1.2-1.0.1) - 2026-11-15 10:58:04
+## [26.1.2-1.0.1](https://github.com/CyclopsMC/ColossalChests2/compare/26.1.2-1.0.0...26.1.2-1.0.1) - 2026-11-15 10:58:04 +0100
 
 
 ### Changed
