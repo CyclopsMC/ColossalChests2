@@ -784,6 +784,64 @@ public class GameTestsCommon {
                 .thenSucceed();
     }
 
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testMenuClosesWhenFarAway(GameTestHelper helper) {
+        BlockPos corePos = buildChest(helper, MIN_A, 3, ChestMaterial.WOOD);
+        helper.startSequence()
+                .thenWaitUntil(() -> assertFormed(helper, corePos, MIN_A, 3))
+                .thenExecute(() -> {
+                    ServerPlayer player = makeViewer(helper);
+                    ContainerChest menu = openChest(helper, player, corePos);
+                    helper.assertTrue(menu.stillValid(player), "Expected a valid menu nearby");
+                    player.moveTo(player.getX(), player.getY(), player.getZ() - 6);
+                    helper.assertTrue(menu.stillValid(player), "Expected a valid menu within the distance buffer");
+                    player.moveTo(player.getX(), player.getY(), player.getZ() - 8);
+                    helper.assertFalse(menu.stillValid(player), "Expected the menu to close far away");
+                    player.closeContainer();
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testMenuFollowsRelocatedChest(GameTestHelper helper) {
+        BlockPos corePos = buildChest(helper, MIN_A, 3, ChestMaterial.WOOD);
+        Vec3 offset = new Vec3(100, 0, 0);
+        helper.startSequence()
+                .thenWaitUntil(() -> assertFormed(helper, corePos, MIN_A, 3))
+                .thenExecute(() -> {
+                    Player player = makeRelocatingPlayer(helper, offset);
+                    ContainerChest menu = new ContainerChest(100, player.getInventory(), getCore(helper, corePos));
+                    Vec3 near = Vec3.atBottomCenterOf(helper.absolutePos(MIN_A.offset(1, 0, -2)));
+                    player.moveTo(near.add(offset));
+                    helper.assertTrue(menu.stillValid(player), "Expected a valid menu near where the chest was moved to");
+                    player.moveTo(near);
+                    helper.assertFalse(menu.stillValid(player), "Expected the menu to close near where the chest's blocks are stored");
+                })
+                .thenSucceed();
+    }
+
+    /**
+     * A player whose reach check sees blocks shifted by an offset, like mods that move blocks elsewhere in the level do.
+     */
+    private static Player makeRelocatingPlayer(GameTestHelper helper, Vec3 offset) {
+        return new Player(helper.getLevel(), BlockPos.ZERO, 0, new GameProfile(UUID.randomUUID(), "test-relocating-player")) {
+            @Override
+            public boolean canInteractWithEntity(AABB box, double distance) {
+                return super.canInteractWithEntity(box.move(offset), distance);
+            }
+
+            @Override
+            public boolean isSpectator() {
+                return false;
+            }
+
+            @Override
+            public boolean isCreative() {
+                return false;
+            }
+        };
+    }
+
     // Upgrades
 
     private static ItemStack upgradeItem(ChestUpgrade upgrade) {
