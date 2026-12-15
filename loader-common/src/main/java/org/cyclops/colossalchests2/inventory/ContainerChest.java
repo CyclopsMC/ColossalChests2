@@ -578,7 +578,6 @@ public class ContainerChest extends AbstractContainerMenu {
         if (core.isRemoved() || structure == null) {
             return false;
         }
-        // Vanilla's reach check, which mods that move blocks elsewhere in the level (such as Create Aeronautics) adjust.
         return player.canInteractWithEntity(AABB.encapsulatingFullBlocks(structure.min(), structure.max()), DISTANCE_BUFFER);
     }
 
