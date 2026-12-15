@@ -48,9 +48,9 @@ import java.util.Optional;
 public class ContainerChest extends AbstractContainerMenu {
 
     /**
-     * How far from the structure a player can be while using it.
+     * How far beyond their entity interaction range (3 by default) a player can be from the structure while using it.
      */
-    public static final double MAX_DISTANCE = 8;
+    public static final double DISTANCE_BUFFER = 5;
     public static final int MAX_QUERY_LENGTH = 64;
     public static final int MAX_DRAG_SLOTS = GeneralConfig.HARD_MAX_SLOTS;
     public static final int UPGRADE_SLOT_X = -19;
@@ -578,9 +578,7 @@ public class ContainerChest extends AbstractContainerMenu {
         if (core.isRemoved() || structure == null) {
             return false;
         }
-        AABB bounds = new AABB(structure.min().getX(), structure.min().getY(), structure.min().getZ(),
-                structure.max().getX() + 1, structure.max().getY() + 1, structure.max().getZ() + 1).inflate(MAX_DISTANCE);
-        return bounds.contains(player.position());
+        return player.isWithinEntityInteractionRange(AABB.encapsulatingFullBlocks(structure.min(), structure.max()), DISTANCE_BUFFER);
     }
 
     @Override
