@@ -1,8 +1,15 @@
 # Changelog for Minecraft 1.21.1
 All notable changes to this project will be documented in this file.
 
+<a name="1.21.1-1.0.3"></a>
+## [1.21.1-1.0.3](https://github.com/CyclopsMC/ColossalChests2/compare/1.21.1-1.0.2...1.21.1-1.0.3) - 2026-12-20 17:14:31
+
+
+### Fixed
+* Only load Common Capabilities game tests when it is present (#23)
+
 <a name="1.21.1-1.0.2"></a>
-## [1.21.1-1.0.2](https://github.com/CyclopsMC/ColossalChests2/compare/1.21.1-1.0.1...1.21.1-1.0.2) - 2026-12-15 09:36:47
+## [1.21.1-1.0.2](https://github.com/CyclopsMC/ColossalChests2/compare/1.21.1-1.0.1...1.21.1-1.0.2) - 2026-12-15 09:36:47 +0100
 
 
 ### Fixed
