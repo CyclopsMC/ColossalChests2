@@ -1,0 +1,5 @@
+As always, don't forget to backup your world before updating!
+Requires CyclopsCore version 1.31.3 or higher.
+
+Fixes:
+* Only load Common Capabilities game tests when it is present (#23)

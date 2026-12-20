@@ -1,8 +1,15 @@
 # Changelog for Minecraft 26.1.2
 All notable changes to this project will be documented in this file.
 
+<a name="26.1.2-1.0.3"></a>
+## [26.1.2-1.0.3](https://github.com/CyclopsMC/ColossalChests2/compare/26.1.2-1.0.2...26.1.2-1.0.3) - 2026-12-20 17:16:32
+
+
+### Fixed
+* Only load Common Capabilities game tests when it is present (#23)
+
 <a name="26.1.2-1.0.2"></a>
-## [26.1.2-1.0.2](https://github.com/CyclopsMC/ColossalChests2/compare/26.1.2-1.0.1...26.1.2-1.0.2) - 2026-12-15 09:41:02
+## [26.1.2-1.0.2](https://github.com/CyclopsMC/ColossalChests2/compare/26.1.2-1.0.1...26.1.2-1.0.2) - 2026-12-15 09:41:02 +0100
 
 
 ### Fixed
